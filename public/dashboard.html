@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ARREZEB HOLDING - Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
+            background-color: #f3f4f6;
+        }
+
+        .container {
+            display: flex;
+            height: 100vh;
+        }
+
+        .sidebar {
+            width: 256px;
+            background: linear-gradient(180deg, #1e3a8a 0%, #1e40af 100%);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            padding: 24px;
+            transition: width 0.3s;
+        }
+
+        .sidebar.collapsed {
+            width: 80px;
+        }
+
+        .sidebar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            padding-bottom: 24px;
+            border-bottom: 1px solid #1e40af;
+        }
+
+        .sidebar-header h2 {
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .sidebar.collapsed .sidebar-header h2 {
+            display: none;
+        }
+
+        .toggle-btn {
+            background: none;
+            border: none;
+            color: white;
+            cursor: pointer;
+            padding: 8px;
+            font-size: 20px;
+        }
+
+        .nav-menu {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .nav-item {
+            padding: 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .nav-item:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .nav-item.active {
+            background-color: #1e40af;
+        }
+
+        .sidebar.collapsed .nav-item span {
+            display: none;
+        }
+
+        .logout-btn {
+            padding: 12px;
+            background-color: #dc2626;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background-color 0.2s;
+            margin-top: auto;
+        }
+
+        .logout-btn:hover {
+            background-color: #b91c1c;
+        }
+
+        .sidebar.collapsed .logout-btn span {
+            display: none;
+        }
+
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .top-bar {
+            background-color: white;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            padding: 16px 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .top-bar h1 {
+            font-size: 24px;
+            font-weight: bold;
+            color: #1f2937;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .user-text {
+            text-align: right;
+        }
+
+        .user-text p:first-child {
+            font-size: 14px;
+            color: #6b7280;
+        }
+
+        .user-text p:last-child {
+            font-weight: 600;
+            color: #1f2937;
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            background-color: #1e40af;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        .content-area {
+            flex: 1;
+            overflow-y: auto;
+            padding: 32px;
+        }
+
+        .kpis-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+
+        .kpi-card {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            padding: 24px;
+            border-left: 4px solid;
+        }
+
+        .kpi-card.blue {
+            border-left-color: #1e40af;
+        }
+
+        .kpi-card.green {
+            border-left-color: #16a34a;
+        }
+
+        .kpi-card.purple {
+            border-left-color: #9333ea;
+        }
+
+        .kpi-label {
+            color: #6b7280;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .kpi-value {
+            font-size: 32px;
+            font-weight: bold;
+            color: #1f2937;
+            margin-top: 8px;
+        }
+
+        .kpi-change {
+            font-size: 12px;
+            color: #16a34a;
+            margin-top: 8px;
+        }
+
+        .chart-card {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            padding: 24px;
+            margin-bottom: 32px;
+        }
+
+        .chart-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 16px;
+        }
+
+        .chart-bars {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-around;
+            gap: 8px;
+            height: 256px;
+        }
+
+        .bar-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            flex: 1;
+        }
+
+        .bar {
+            width: 100%;
+            background-color: #1e40af;
+            border-radius: 4px 4px 0 0;
+            transition: background-color 0.2s;
+        }
+
+        .bar:hover {
+            background-color: #1e3a8a;
+        }
+
+        .bar-label {
+            font-size: 12px;
+            color: #6b7280;
+            margin-top: 8px;
+        }
+
+        .sustainability-card {
+            background: linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 100%);
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            padding: 24px;
+            border: 2px solid #86efac;
+        }
+
+        .sustainability-header {
+            margin-bottom: 16px;
+        }
+
+        .sustainability-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #166534;
+        }
+
+        .sustainability-subtitle {
+            font-size: 14px;
+            color: #15803d;
+            margin-top: 4px;
+        }
+
+        .sustainability-items {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+        }
+
+        .sustainability-item {
+            background-color: white;
+            border-radius: 8px;
+            padding: 16px;
+        }
+
+        .item-label {
+            color: #6b7280;
+            font-size: 14px;
+        }
+
+        .item-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #166534;
+            margin-top: 8px;
+        }
+
+        .item-description {
+            font-size: 12px;
+            color: #9ca3af;
+            margin-top: 4px;
+        }
+
+        .sustainability-message {
+            margin-top: 16px;
+            padding: 12px;
+            background-color: #dcfce7;
+            border-radius: 8px;
+            border: 1px solid #86efac;
+            font-size: 12px;
+            color: #166534;
+        }
+
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        .empresas-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 24px;
+        }
+
+        .empresa-card {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            padding: 24px;
+            border-top: 4px solid #1e40af;
+        }
+
+        .empresa-name {
+            font-size: 18px;
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 12px;
+        }
+
+        .empresa-info {
+            font-size: 14px;
+            color: #6b7280;
+            margin-bottom: 8px;
+        }
+
+        .empresa-info strong {
+            color: #1f2937;
+        }
+
+        .relatorios-list {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            padding: 24px;
+        }
+
+        .relatorio-item {
+            padding: 16px;
+            border-bottom: 1px solid #e5e7eb;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .relatorio-item:last-child {
+            border-bottom: none;
+        }
+
+        .relatorio-name {
+            font-size: 16px;
+            font-weight: 500;
+            color: #1f2937;
+        }
+
+        .relatorio-date {
+            font-size: 12px;
+            color: #9ca3af;
+        }
+
+        .download-btn {
+            padding: 8px 16px;
+            background-color: #1e40af;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: background-color 0.2s;
+        }
+
+        .download-btn:hover {
+            background-color: #1e3a8a;
+        }
+
+        .sustentabilidade-content {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            padding: 24px;
+        }
+
+        .sustentabilidade-section {
+            margin-bottom: 32px;
+        }
+
+        .sustentabilidade-section h3 {
+            font-size: 18px;
+            font-weight: 600;
+            color: #166534;
+            margin-bottom: 16px;
+        }
+
+        .sustentabilidade-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 16px;
+        }
+
+        .sustentabilidade-item {
+            background-color: #f0fdf4;
+            border-radius: 8px;
+            padding: 16px;
+            border-left: 4px solid #16a34a;
+        }
+
+        .sustentabilidade-item-label {
+            font-size: 14px;
+            color: #166534;
+            font-weight: 500;
+        }
+
+        .sustentabilidade-item-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #16a34a;
+            margin-top: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Sidebar -->
+        <div class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <h2>ARREZEB</h2>
+                <button class="toggle-btn" onclick="toggleSidebar()">☰</button>
+            </div>
+
+            <nav class="nav-menu">
+                <div class="nav-item active" onclick="showSection('dashboard')">📊 <span>Dashboard</span></div>
+                <div class="nav-item" onclick="showSection('empresas')">🏢 <span>Empresas</span></div>
+                <div class="nav-item" onclick="showSection('relatorios')">📄 <span>Relatórios</span></div>
+                <div class="nav-item" onclick="showSection('sustentabilidade')">🌱 <span>Sustentabilidade</span></div>
+            </nav>
+
+            <button class="logout-btn" onclick="logout()">🚪 <span>Sair</span></button>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Top Bar -->
+            <div class="top-bar">
+                <h1>Dashboard Executivo</h1>
+                <div class="user-info">
+                    <div class="user-text">
+                        <p>Bem-vindo,</p>
+                        <p>Administrador</p>
+                    </div>
+                    <div class="avatar">A</div>
+                </div>
+            </div>
+
+            <!-- Content Area -->
+            <div class="content-area">
+                <!-- Dashboard Section -->
+                <div class="section active" id="dashboard-section">
+                <!-- KPIs -->
+                <div class="kpis-grid">
+                    <div class="kpi-card blue">
+                        <div class="kpi-label">Total de Empresas</div>
+                        <div class="kpi-value">3</div>
+                        <div class="kpi-change">↑ 100% vs mês anterior</div>
+                    </div>
+
+                    <div class="kpi-card green">
+                        <div class="kpi-label">Faturamento Mensal</div>
+                        <div class="kpi-value">R$ 67K</div>
+                        <div class="kpi-change">↑ 21.8% vs mês anterior</div>
+                    </div>
+
+                    <div class="kpi-card purple">
+                        <div class="kpi-label">Documentos Digitalizados</div>
+                        <div class="kpi-value">150</div>
+                        <div class="kpi-change">↑ 45 novos este mês</div>
+                    </div>
+
+                    <div class="kpi-card green">
+                        <div class="kpi-label">Papel Economizado</div>
+                        <div class="kpi-value">5 kg</div>
+                        <div class="kpi-change">🌱 ODS 12</div>
+                    </div>
+                </div>
+
+                <!-- Faturamento Chart -->
+                <div class="chart-card">
+                    <div class="chart-title">Faturamento Mensal</div>
+                    <div class="chart-bars">
+                        <div class="bar-container">
+                            <div class="bar" style="height: 67%;" title="R$ 45K"></div>
+                            <div class="bar-label">Jan</div>
+                        </div>
+                        <div class="bar-container">
+                            <div class="bar" style="height: 78%;" title="R$ 52K"></div>
+                            <div class="bar-label">Fev</div>
+                        </div>
+                        <div class="bar-container">
+                            <div class="bar" style="height: 72%;" title="R$ 48K"></div>
+                            <div class="bar-label">Mar</div>
+                        </div>
+                        <div class="bar-container">
+                            <div class="bar" style="height: 91%;" title="R$ 61K"></div>
+                            <div class="bar-label">Abr</div>
+                        </div>
+                        <div class="bar-container">
+                            <div class="bar" style="height: 82%;" title="R$ 55K"></div>
+                            <div class="bar-label">Mai</div>
+                        </div>
+                        <div class="bar-container">
+                            <div class="bar" style="height: 100%;" title="R$ 67K"></div>
+                            <div class="bar-label">Jun</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sustainability Card -->
+                <div class="sustainability-card">
+                    <div class="sustainability-header">
+                        <div class="sustainability-title">🌍 Impacto Ambiental</div>
+                        <div class="sustainability-subtitle">ODS 12 - Consumo e Produção Responsáveis</div>
+                    </div>
+
+                    <div class="sustainability-items">
+                        <div class="sustainability-item">
+                            <div class="item-label">Documentos Digitalizados</div>
+                            <div class="item-value">150 docs</div>
+                            <div class="item-description">Redução de 75kg de papel anualmente</div>
+                        </div>
+
+                        <div class="sustainability-item">
+                            <div class="item-label">Papel Economizado Este Mês</div>
+                            <div class="item-value">5 kg</div>
+                            <div class="item-description">Equivalente a ~100 folhas A4</div>
+                        </div>
+
+                        <div class="sustainability-item">
+                            <div class="item-label">Emissão de CO₂ Evitada</div>
+                            <div class="item-value">12.5 kg</div>
+                            <div class="item-description">Processamento de papel economizado</div>
+                        </div>
+                    </div>
+
+                    <div class="sustainability-message">
+                        ✓ Sua empresa está contribuindo para um futuro mais sustentável através da digitalização responsável.
+                    </div>
+                </div>
+                </div>
+
+                <!-- Empresas Section -->
+                <div class="section" id="empresas-section">
+                    <h2 style="font-size: 24px; font-weight: bold; color: #1f2937; margin-bottom: 24px;">Empresas</h2>
+                    
+                    <!-- Gráfico de Faturamento Mensal -->
+                    <div class="chart-card" style="margin-bottom: 32px;">
+                        <div class="chart-title">Faturamento Mensal</div>
+                        <div class="chart-bars">
+                            <div class="bar-container">
+                                <div class="bar" style="height: 67%;" title="R$ 45K"></div>
+                                <div class="bar-label">Jan</div>
+                            </div>
+                            <div class="bar-container">
+                                <div class="bar" style="height: 78%;" title="R$ 52K"></div>
+                                <div class="bar-label">Fev</div>
+                            </div>
+                            <div class="bar-container">
+                                <div class="bar" style="height: 72%;" title="R$ 48K"></div>
+                                <div class="bar-label">Mar</div>
+                            </div>
+                            <div class="bar-container">
+                                <div class="bar" style="height: 91%;" title="R$ 61K"></div>
+                                <div class="bar-label">Abr</div>
+                            </div>
+                            <div class="bar-container">
+                                <div class="bar" style="height: 82%;" title="R$ 55K"></div>
+                                <div class="bar-label">Mai</div>
+                            </div>
+                            <div class="bar-container">
+                                <div class="bar" style="height: 100%;" title="R$ 67K"></div>
+                                <div class="bar-label">Jun</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <h3 style="font-size: 18px; font-weight: 600; color: #1f2937; margin-bottom: 16px;">Detalhes das Empresas</h3>
+                    <div class="empresas-grid">
+                        <div class="empresa-card">
+                            <div class="empresa-name">🏢 Tech Solutions</div>
+                            <div class="empresa-info"><strong>Setor:</strong> Tecnologia</div>
+                            <div class="empresa-info"><strong>Faturamento:</strong> R$ 45K</div>
+                            <div class="empresa-info"><strong>Funcionários:</strong> 25</div>
+                            <div class="empresa-info"><strong>Status:</strong> ✓ Ativo</div>
+                        </div>
+                        <div class="empresa-card">
+                            <div class="empresa-name">🛍️ Retail Plus</div>
+                            <div class="empresa-info"><strong>Setor:</strong> Varejo</div>
+                            <div class="empresa-info"><strong>Faturamento:</strong> R$ 32K</div>
+                            <div class="empresa-info"><strong>Funcionários:</strong> 18</div>
+                            <div class="empresa-info"><strong>Status:</strong> ✓ Ativo</div>
+                        </div>
+                        <div class="empresa-card">
+                            <div class="empresa-name">💼 Business Services</div>
+                            <div class="empresa-info"><strong>Setor:</strong> Serviços</div>
+                            <div class="empresa-info"><strong>Faturamento:</strong> R$ 28K</div>
+                            <div class="empresa-info"><strong>Funcionários:</strong> 12</div>
+                            <div class="empresa-info"><strong>Status:</strong> ✓ Ativo</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Relatórios Section -->
+                <div class="section" id="relatorios-section">
+                    <h2 style="font-size: 24px; font-weight: bold; color: #1f2937; margin-bottom: 24px;">Relatórios</h2>
+                    <div class="relatorios-list">
+                        <div class="relatorio-item">
+                            <div>
+                                <div class="relatorio-name">📊 Relatório de Faturamento - Dezembro 2024</div>
+                                <div class="relatorio-date">Gerado em: 06/12/2024</div>
+                            </div>
+                            <button class="download-btn">📥 Baixar</button>
+                        </div>
+                        <div class="relatorio-item">
+                            <div>
+                                <div class="relatorio-name">📈 Análise de Crescimento - Q4 2024</div>
+                                <div class="relatorio-date">Gerado em: 05/12/2024</div>
+                            </div>
+                            <button class="download-btn">📥 Baixar</button>
+                        </div>
+                        <div class="relatorio-item">
+                            <div>
+                                <div class="relatorio-name">🏢 Relatório de Empresas - Dezembro 2024</div>
+                                <div class="relatorio-date">Gerado em: 04/12/2024</div>
+                            </div>
+                            <button class="download-btn">📥 Baixar</button>
+                        </div>
+                        <div class="relatorio-item">
+                            <div>
+                                <div class="relatorio-name">📋 Relatório de Sustentabilidade - 2024</div>
+                                <div class="relatorio-date">Gerado em: 01/12/2024</div>
+                            </div>
+                            <button class="download-btn">📥 Baixar</button>
+                        </div>
+                        <div class="relatorio-item">
+                            <div>
+                                <div class="relatorio-name">💰 Relatório Financeiro - Novembro 2024</div>
+                                <div class="relatorio-date">Gerado em: 30/11/2024</div>
+                            </div>
+                            <button class="download-btn">📥 Baixar</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sustentabilidade Section -->
+                <div class="section" id="sustentabilidade-section">
+                    <h2 style="font-size: 24px; font-weight: bold; color: #1f2937; margin-bottom: 24px;">Sustentabilidade - ODS 12</h2>
+                    <div class="sustentabilidade-content">
+                        <div class="sustentabilidade-section">
+                            <h3>📊 Indicadores de Digitalização</h3>
+                            <div class="sustentabilidade-grid">
+                                <div class="sustentabilidade-item">
+                                    <div class="sustentabilidade-item-label">Documentos Digitalizados</div>
+                                    <div class="sustentabilidade-item-value">150 docs</div>
+                                </div>
+                                <div class="sustentabilidade-item">
+                                    <div class="sustentabilidade-item-label">Papel Economizado</div>
+                                    <div class="sustentabilidade-item-value">5 kg</div>
+                                </div>
+                                <div class="sustentabilidade-item">
+                                    <div class="sustentabilidade-item-label">CO₂ Evitado</div>
+                                    <div class="sustentabilidade-item-value">12.5 kg</div>
+                                </div>
+                                <div class="sustentabilidade-item">
+                                    <div class="sustentabilidade-item-label">Árvores Preservadas</div>
+                                    <div class="sustentabilidade-item-value">0.25</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="sustentabilidade-section">
+                            <h3>🌍 Metas ODS 12 - 2024</h3>
+                            <div class="sustentabilidade-grid">
+                                <div class="sustentabilidade-item">
+                                    <div class="sustentabilidade-item-label">Meta Anual de Digitalização</div>
+                                    <div class="sustentabilidade-item-value">500 docs</div>
+                                </div>
+                                <div class="sustentabilidade-item">
+                                    <div class="sustentabilidade-item-label">Meta de Economia de Papel</div>
+                                    <div class="sustentabilidade-item-value">50 kg</div>
+                                </div>
+                                <div class="sustentabilidade-item">
+                                    <div class="sustentabilidade-item-label">Meta de Redução de CO₂</div>
+                                    <div class="sustentabilidade-item-value">125 kg</div>
+                                </div>
+                                <div class="sustentabilidade-item">
+                                    <div class="sustentabilidade-item-label">Progresso Atual</div>
+                                    <div class="sustentabilidade-item-value">30%</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="sustentabilidade-section">
+                            <h3>✅ Benefícios Alcançados</h3>
+                            <div style="background-color: #f0fdf4; border-radius: 8px; padding: 16px; border-left: 4px solid #16a34a;">
+                                <p style="color: #166534; margin-bottom: 8px;">✓ Redução de 75kg de papel anualmente</p>
+                                <p style="color: #166534; margin-bottom: 8px;">✓ Economia de 187.5kg de CO₂ por ano</p>
+                                <p style="color: #166534; margin-bottom: 8px;">✓ Preservação de 0.75 árvores por ano</p>
+                                <p style="color: #166534;">✓ Contribuição para consumo responsável (ODS 12)</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            sidebar.classList.toggle('collapsed');
+        }
+
+        function showSection(sectionName) {
+            // Hide all sections
+            const sections = document.querySelectorAll('.section');
+            sections.forEach(section => section.classList.remove('active'));
+
+            // Remove active class from all nav items
+            const navItems = document.querySelectorAll('.nav-item');
+            navItems.forEach(item => item.classList.remove('active'));
+
+            // Show selected section
+            const selectedSection = document.getElementById(sectionName + '-section');
+            if (selectedSection) {
+                selectedSection.classList.add('active');
+            }
+
+            // Add active class to clicked nav item
+            event.target.closest('.nav-item').classList.add('active');
+        }
+
+        function logout() {
+            if (confirm('Deseja realmente sair?')) {
+                sessionStorage.removeItem('isLoggedIn');
+                window.location.href = '/';
+            }
+        }
+
+        // Redirect to login if not authenticated
+        function checkAuth() {
+            const isLoggedIn = sessionStorage.getItem('isLoggedIn');
+            if (!isLoggedIn) {
+                window.location.href = '/';
+            }
+        }
+
+        // Check auth on page load
+        window.addEventListener('load', checkAuth);
+    </script>
+</body>
+</html>
